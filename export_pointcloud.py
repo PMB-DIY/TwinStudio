@@ -96,7 +96,12 @@ def _e57_chunks(path, stop):
                         # rather than applying scale/offset again or using chunk extrema.
                         node = field_nodes[intensity_name]
                         values = arrays[intensity_name][:n][valid].astype(np.float64, copy=False)
-                        lower, upper = float(node.minimum()), float(node.maximum())
+                        if isinstance(node, e.ScaledIntegerNode):
+                            lower = float(node.scaledMinimum())
+                            upper = float(node.scaledMaximum())
+                        else:
+                            lower = float(node.minimum())
+                            upper = float(node.maximum())
                         value_range = upper - lower
                         if value_range > 0:
                             intensity = np.clip(
@@ -173,9 +178,9 @@ def _intensity_for_chunk(data, mask):
         if values is None:
             return np.zeros(int(mask.sum()), dtype=np.uint16)
         values = values[mask]
-        finite = values[np.isfinite(values)]
-        if finite.size and finite.min() >= 0 and finite.max() <= 1:
-            values = values * 65535
+        # E57 intensity is normalized to uint16 in _e57_chunks().
+        # Do not infer a scale from individual chunks: that can make
+        # otherwise identical intensity values vary between chunks.
         return np.clip(np.rint(values), 0, 65535).astype(np.uint16)
     return np.asarray(data[mask].intensity, dtype=np.uint16)
 
