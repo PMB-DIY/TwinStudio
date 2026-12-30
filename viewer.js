@@ -11,7 +11,7 @@ if (!Element.prototype.replaceChildren) {
 const $ = id => document.getElementById(id);
 
 const UI_EN = {
-'言語':'Language','3DGSの上方向':'3DGS up axis','追加':'Add','キャッシュをクリア…':'Clear cache…','点群を追加（Ctrl+Shift+O / Ctrl を押しながらドロップ）':'Add point clouds (Ctrl+Shift+O / drop while holding Ctrl)','点群を追加…':'Add point clouds…','この点群を閉じる':'Close this point cloud','Ctrl+Shift+O / Ctrl を押しながらドロップ':'Ctrl+Shift+O / drop while holding Ctrl','設定':'Settings','点群設定':'Point cloud settings','表示':'Display','色味調整':'Color adjustment','点群':'Point cloud','点サイズ':'Point size','表示点数':'Point budget','撮影位置を表示':'Show photo locations','全体表示':'Fit view','選択点にフォーカス':'Focus selected point','クリッピング':'Clipping','断面を有効にする':'Enable clipping','操作する断面':'Active section','複数断面':'Multiple sections','いずれかの範囲':'Any section','重なる範囲のみ':'Intersection only','表示幅 (m)':'Width (m)','2点で追加':'Add using 2 points','削除':'Delete','断面外を薄く表示':'Show points outside section faintly','書き出し形式':'Export format','書き出し範囲':'Export region','断面内を残す':'Keep points inside section','断面内を除く':'Remove points inside section','書き出す…':'Export…','中止':'Stop','計測':'Measurement','2点間距離':'Distance between 2 points','点の座標':'Point coordinates','クリア':'Clear','3D距離':'3D distance','水平距離':'Horizontal distance','高低差 (B−A)':'Elevation difference (B−A)','パノラマ':'Panorama','表示方法':'Display mode','左右に並べる':'Side by side','重ね合わせ':'Overlay','写真の不透明度':'Photo opacity','写真と点群の回転を同期':'Synchronize photo and point-cloud rotation','壁の奥の撮影マーカーを隠す':'Hide photo markers behind walls','撮影地点':'Photo locations','色':'Color','反射強度':'Intensity','反射強度（カラー）':'Intensity (color)','標高（段彩）':'Elevation (hypsometric)','強度の下限':'Intensity minimum','強度の上限':'Intensity maximum','下限 (m)':'Minimum (m)','上限 (m)':'Maximum (m)','段数':'Bands','範囲を自動':'Auto range','断面外の点群の濃さ':'Outside-section point opacity','写真の不透明度':'Photo opacity','EDLの強さ':'EDL strength','陰影の強さ':'Shading strength','X-RAYの強さ':'X-ray strength','撮影地点':'Photo locations','点群上をクリックしてください':'Click in the point cloud','点群上で':'in the point cloud','点を拾えませんでした。点群上をクリックしてください':'Could not pick a point. Click in the point cloud.','1点目とXY位置が離れた点を指定してください':'Choose a point separated from the first point in XY.','WebGL 2 を初期化できません':'Could not initialize WebGL 2','GPU の描画コンテキストが失われました。ビューアーを開き直してください':'The GPU rendering context was lost. Restart the viewer.','明るさ':'Brightness','コントラスト':'Contrast','彩度':'Saturation','色味をリセット':'Reset color adjustments','描画効果':'Rendering effects','陰影':'Shading','点群の情報と点数バジェット':'Point cloud information and point budget','総点数':'Total points','スキャン':'Scans','点数バジェット':'Point budget','GPU上限':'GPU limit','設定上限':'Configured limit','読み込み目標':'Loading target','GPU送信点数':'Points sent to GPU','この視野に点群タイルなし':'No point-cloud tiles in this view','左ドラッグで回転 · ホイールで拡大 · WASDで移動 · Q/Eで下降/上昇':'Left-drag to rotate · Scroll to zoom · WASD to move · Q/E to descend/ascend','360度パノラマ':'360-degree panorama','前の撮影地点':'Previous photo location','次の撮影地点':'Next photo location','撮影位置に移動':'Move to photo location','ドラッグで見回す · ホイールで拡大':'Drag to look around · Scroll to zoom','ファイルを開く':'Open file','キャッシュをクリア':'Clear cache','点群を開く…':'Open point cloud…','E57 / LAS / 3DGS をウィンドウにドロップできます':'Drop an E57 / LAS / 3DGS file into the window','撮影位置で表示中':'Viewing from photo location','ドラッグで点群を回転 · Shift＋ドラッグで写真を回転':'Drag to rotate point cloud · Shift-drag to rotate photo','写真を読み込んでいます':'Loading photo','撮影位置と向きがない写真では計測できません':'Cannot measure a photo without a position and orientation','点群を拾えませんでした。近くの位置をクリックしてください':'Could not pick a point. Click a nearby location.','指定中…':'Selecting…','点群上で2点目を指定':'Select the second point in the point cloud','点群上で1点目を指定':'Select the first point in the point cloud','取消':'Cancel','読込中':'Loading','パノラマを読み込めませんでした':'Could not load panorama','範囲を自動':'Auto range','断面外の点群の濃さ':'Outside-section point opacity','写真の不透明度':'Photo opacity','EDLの強さ':'EDL strength','陰影の強さ':'Shading strength','X-RAYの強さ':'X-ray strength','撮影地点':'Photo locations','点群上をクリックしてください':'Click in the point cloud','点群上で':'in the point cloud','点を拾えませんでした。点群上をクリックしてください':'Could not pick a point. Click in the point cloud.','1点目とXY位置が離れた点を指定してください':'Choose a point separated from the first point in XY.','WebGL 2 を初期化できません':'Could not initialize WebGL 2','GPU の描画コンテキストが失われました。ビューアーを開き直してください':'The GPU rendering context was lost. Restart the viewer.'
+'言語':'Language','3DGSの上方向':'3DGS up axis','追加':'Add','キャッシュをクリア…':'Clear cache…','点群を追加（Ctrl+Shift+O / Ctrl を押しながらドロップ）':'Add point clouds (Ctrl+Shift+O / drop while holding Ctrl)','点群を追加…':'Add point clouds…','この点群を閉じる':'Close this point cloud','Ctrl+Shift+O / Ctrl を押しながらドロップ':'Ctrl+Shift+O / drop while holding Ctrl','設定':'Settings','点群設定':'Point cloud settings','表示':'Display','色味調整':'Color adjustment','点群':'Point cloud','点サイズ':'Point size','表示点数':'Point budget','サブサンプリング（ボクセルサイズ）':'Subsampling (voxel size)','カスタム距離 (mm)':'Custom distance (mm)','カスタム距離を適用':'Apply custom distance','無効':'Off','撮影位置を表示':'Show photo locations','全体表示':'Fit view','選択点にフォーカス':'Focus selected point','クリッピング':'Clipping','断面を有効にする':'Enable clipping','操作する断面':'Active section','複数断面':'Multiple sections','いずれかの範囲':'Any section','重なる範囲のみ':'Intersection only','表示幅 (m)':'Width (m)','2点で追加':'Add using 2 points','削除':'Delete','断面外を薄く表示':'Show points outside section faintly','書き出し形式':'Export format','書き出し範囲':'Export region','断面内を残す':'Keep points inside section','断面内を除く':'Remove points inside section','書き出す…':'Export…','中止':'Stop','計測':'Measurement','2点間距離':'Distance between 2 points','点の座標':'Point coordinates','クリア':'Clear','3D距離':'3D distance','水平距離':'Horizontal distance','高低差 (B−A)':'Elevation difference (B−A)','パノラマ':'Panorama','表示方法':'Display mode','左右に並べる':'Side by side','重ね合わせ':'Overlay','写真の不透明度':'Photo opacity','写真と点群の回転を同期':'Synchronize photo and point-cloud rotation','壁の奥の撮影マーカーを隠す':'Hide photo markers behind walls','撮影地点':'Photo locations','色':'Color','反射強度':'Intensity','反射強度（カラー）':'Intensity (color)','標高（段彩）':'Elevation (hypsometric)','強度の下限':'Intensity minimum','強度の上限':'Intensity maximum','下限 (m)':'Minimum (m)','上限 (m)':'Maximum (m)','段数':'Bands','範囲を自動':'Auto range','断面外の点群の濃さ':'Outside-section point opacity','写真の不透明度':'Photo opacity','EDLの強さ':'EDL strength','陰影の強さ':'Shading strength','X-RAYの強さ':'X-ray strength','撮影地点':'Photo locations','点群上をクリックしてください':'Click in the point cloud','点群上で':'in the point cloud','点を拾えませんでした。点群上をクリックしてください':'Could not pick a point. Click in the point cloud.','1点目とXY位置が離れた点を指定してください':'Choose a point separated from the first point in XY.','WebGL 2 を初期化できません':'Could not initialize WebGL 2','GPU の描画コンテキストが失われました。ビューアーを開き直してください':'The GPU rendering context was lost. Restart the viewer.','明るさ':'Brightness','コントラスト':'Contrast','彩度':'Saturation','色味をリセット':'Reset color adjustments','描画効果':'Rendering effects','陰影':'Shading','点群の情報と点数バジェット':'Point cloud information and point budget','総点数':'Total points','スキャン':'Scans','点数バジェット':'Point budget','GPU上限':'GPU limit','設定上限':'Configured limit','読み込み目標':'Loading target','GPU送信点数':'Points sent to GPU','この視野に点群タイルなし':'No point-cloud tiles in this view','左ドラッグで回転 · ホイールで拡大 · WASDで移動 · Q/Eで下降/上昇':'Left-drag to rotate · Scroll to zoom · WASD to move · Q/E to descend/ascend','360度パノラマ':'360-degree panorama','前の撮影地点':'Previous photo location','次の撮影地点':'Next photo location','撮影位置に移動':'Move to photo location','ドラッグで見回す · ホイールで拡大':'Drag to look around · Scroll to zoom','ファイルを開く':'Open file','キャッシュをクリア':'Clear cache','点群を開く…':'Open point cloud…','E57 / LAS / 3DGS をウィンドウにドロップできます':'Drop an E57 / LAS / 3DGS file into the window','撮影位置で表示中':'Viewing from photo location','ドラッグで点群を回転 · Shift＋ドラッグで写真を回転':'Drag to rotate point cloud · Shift-drag to rotate photo','写真を読み込んでいます':'Loading photo','撮影位置と向きがない写真では計測できません':'Cannot measure a photo without a position and orientation','点群を拾えませんでした。近くの位置をクリックしてください':'Could not pick a point. Click a nearby location.','指定中…':'Selecting…','点群上で2点目を指定':'Select the second point in the point cloud','点群上で1点目を指定':'Select the first point in the point cloud','取消':'Cancel','読込中':'Loading','パノラマを読み込めませんでした':'Could not load panorama','範囲を自動':'Auto range','断面外の点群の濃さ':'Outside-section point opacity','写真の不透明度':'Photo opacity','EDLの強さ':'EDL strength','陰影の強さ':'Shading strength','X-RAYの強さ':'X-ray strength','撮影地点':'Photo locations','点群上をクリックしてください':'Click in the point cloud','点群上で':'in the point cloud','点を拾えませんでした。点群上をクリックしてください':'Could not pick a point. Click in the point cloud.','1点目とXY位置が離れた点を指定してください':'Choose a point separated from the first point in XY.','WebGL 2 を初期化できません':'Could not initialize WebGL 2','GPU の描画コンテキストが失われました。ビューアーを開き直してください':'The GPU rendering context was lost. Restart the viewer.'
 };
 let currentLanguage='ja';
 function tr(text){ return currentLanguage==='en' ? (UI_EN[text] || text) : text; }
@@ -1164,6 +1164,11 @@ function useDataset(next) {
   setSelectedPoint(null);
   wheelAnchor = null;
   updateBudget(ds.total);
+  $('subsampling').value=String(ds.subsampling ?? 0.005);
+  $('subsamplingCustom').value=String(((ds.subsampling ?? 0.005)*1000).toFixed(3));
+  $('subsampling').disabled=Boolean(ds.files?.length && ds.files.every(f => f.splats));
+  $('subsamplingCustom').disabled=$('subsampling').disabled;
+  $('applySubsamplingCustom').disabled=$('subsampling').disabled;
   tiles = null;
   desired.clear();
   selected = null;
@@ -1297,6 +1302,11 @@ async function poll() {
     gpuPoints = info.gpuPoints || gpuPoints;
     if (ds?.key!==info.dataset.key) useDataset(info.dataset);
     ds = info.dataset;
+    $('subsampling').disabled=Boolean(ds.files?.length && ds.files.every(f => f.splats));
+    $('subsamplingCustom').disabled=$('subsampling').disabled;
+    $('applySubsamplingCustom').disabled=$('subsampling').disabled;
+    // Do not reset the custom input on every poll: doing so interrupts typing.
+    // useDataset() initializes the fields when a dataset is first opened or rebuilt.
     syncSplats();
     if (ds.bounds && ds.origin && elevationKey!==ds.key) {
       elevationKey = ds.key;
@@ -1519,7 +1529,7 @@ function updateClipStatus(message) {
 
 function updateExportControls() {
   const enabled=Boolean(desktop && ds?.canExportE57 && clippingActive() && !exportBusy);
-  $('exportE57').disabled=$('exportMode').disabled=$('exportFormat').disabled=!enabled;
+  $('exportE57').disabled=$('exportMode').disabled=$('exportFormat').disabled=$('exportVoxelMm').disabled=!enabled;
   $('exportCancel').hidden=!exportBusy;
 }
 
@@ -1720,7 +1730,8 @@ for (const id of ['clipEnabled','clipMode']) $(id).onchange=() => {
 $('exportE57').onclick=() => {
   if (!desktop || !ds?.canExportE57 || !clippingActive() || exportBusy) return;
   const payload={mode:$('clipMode').value,keep:$('exportMode').value==='keep',
-    planes:clips.map(p=>[...p.normal,p.center,p.width/2])};
+    planes:clips.map(p=>[...p.normal,p.center,p.width/2]),
+    exportVoxelMm:Math.max(0,Number($('exportVoxelMm').value)||0)};
   desktop.exportSelection(ds.key,JSON.stringify(payload),$('exportFormat').value);
 };
 $('exportCancel').onclick=() => desktop?.cancelExport();
@@ -1910,6 +1921,22 @@ $('budget').onchange=() => {
   budgetPreference=$('budget').value;
   changed();
 };
+function applySubsamplingSpacing(metres) {
+  if (desktop?.setSubsampling) {
+    // Keep the controls editable while the cache is rebuilding. The periodic
+    // info poll must not overwrite a value the user is currently entering.
+    desktop.setSubsampling(metres);
+  }
+}
+$('subsampling').onchange=() => applySubsamplingSpacing(+$('subsampling').value);
+$('applySubsamplingCustom').onclick=() => {
+  const mm=Number($('subsamplingCustom').value);
+  if (!Number.isFinite(mm) || mm < 0.1 || mm > 1000) {
+    $('subsamplingCustom').focus();
+    return;
+  }
+  applySubsamplingSpacing(mm/1000);
+};
 $('images').onchange=e => showPhoto(+e.target.value);
 $('prev').onclick=() => showPhoto(selected.id-1);
 $('next').onclick=() => showPhoto(selected.id+1);
@@ -1957,6 +1984,7 @@ if (typeof QWebChannel !== 'undefined' && typeof qt !== 'undefined') {
     $('addCloud').disabled=false;
     $('addCloud').onclick=() => desktop.chooseAdd();
     if (ds) renderScanList();
+    $('subsampling').disabled=false;
     $('clearCache').disabled=false;
     $('clearCache').onclick=() => {$('settingsMenu').open=false; desktop.clearCache();};
     setPanoramaLevel(desktop.level);

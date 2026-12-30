@@ -5,6 +5,7 @@ import uuid
 
 import numpy as np
 from pye57 import E57, libe57 as e
+from voxel_export import VoxelExportFilter
 
 CHUNK_SIZE = 250_000
 CART = ["cartesianX", "cartesianY", "cartesianZ"]
@@ -92,7 +93,7 @@ def selection(payload):
     return origin, planes, mode == "all", payload["keep"]
 
 
-def write_scan(source, index, out, data, mask_config, cancelled, progress):
+def write_scan(source, index, out, data, mask_config, cancelled, progress, voxel_filter=None):
     scan = source.data3d[index]
     points = scan["points"]
     prototype = e.StructureNode(points.prototype())
@@ -139,6 +140,9 @@ def write_scan(source, index, out, data, mask_config, cancelled, progress):
             if coordinate_invalid in arrays:
                 include &= arrays[coordinate_invalid][:n] == 0
             rows = np.flatnonzero(include)
+            if rows.size and voxel_filter is not None:
+                world_xyz = np.column_stack((wx, wy, z))
+                rows = rows[voxel_filter.select(world_xyz[rows])]
             if rows.size:
                 if writer is None:
                     blobs = []
@@ -178,6 +182,8 @@ def export_e57(source_path, destination, payload, stop, report):
     if destination.exists():
         raise FileExistsError("出力先に同名のファイルがあります")
     config = selection(payload)
+    voxel_mm = float(payload.get("exportVoxelMm", 0) or 0)
+    voxel_filter = VoxelExportFilter(voxel_mm / 1000.0) if voxel_mm > 0 else None
     temp = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.partial")
     total_read = total_written = image_count = scans = 0
 
@@ -215,7 +221,7 @@ def export_e57(source_path, destination, payload, stop, report):
                 write_blobs(blobs, cancelled)
                 exported_guids = set()
                 for index in range(source.scan_count):
-                    if write_scan(source, index, out, data, config, cancelled, progress):
+                    if write_scan(source, index, out, data, config, cancelled, progress, voxel_filter):
                         scans += 1
                         scan = source.data3d[index]
                         if scan.isDefined("guid"):
@@ -248,3 +254,5 @@ def export_e57(source_path, destination, payload, stop, report):
         return total_written, image_count
     finally:
         temp.unlink(missing_ok=True)
+        if voxel_filter is not None:
+            voxel_filter.close()
