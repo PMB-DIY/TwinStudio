@@ -32,7 +32,7 @@ CELL = 8
 RECORD_SIZE = 16
 POINT = np.dtype([("xyz", "<f4", (3,)), ("rgba", "u1", (4,))])
 PILOT_STRIDE = 512
-CACHE_FORMAT = 3
+CACHE_FORMAT = 4
 SPLAT_FORMAT = 1
 CACHE = HERE / "cache"
 VERSION = "0.4.0"
@@ -130,7 +130,7 @@ def metadata(path):
 
 
 class Dataset:
-    def __init__(self, path, cache_root=CACHE):
+    def __init__(self, path, cache_root=CACHE, subsampling=0.005):
         self.path = path.resolve(strict=True)
         self.is_e57 = self.path.suffix.lower() == ".e57"
         self.is_splat = is_splat_file(self.path)
@@ -148,8 +148,14 @@ class Dataset:
             self.images = []
         else:
             raise ValueError("Choose an E57, LAS, LAZ, PLY (3DGS), or SPLAT file")
+        # 3D Gaussian splats are not point-sampled; keep their processing unchanged.
+        self.subsampling = 0.0 if self.is_splat else float(subsampling)
+        if not 0 <= self.subsampling <= 0.1:
+            raise ValueError("Subsampling voxel size must be between 0 and 0.1 metres")
         stat = self.path.stat()
-        self.key = hashlib.sha256(f"v2:{self.path}:{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:20]
+        self.key = hashlib.sha256(
+            f"v3:{self.path}:{stat.st_size}:{stat.st_mtime_ns}:{self.subsampling:.6f}".encode()
+        ).hexdigest()[:20]
         self.cache = cache_root / self.key
         self.total = sum(s["count"] for s in self.scans)
         self.origin = next((p["xyz"] for p in self.images if p["xyz"] is not None), None)
@@ -174,7 +180,8 @@ class Dataset:
                   for p in self.images]
         return dict(key=self.key, name=self.path.name, canExportE57=self.is_e57, scans=self.scans, images=images, cell=CELL,
                     total=self.total, processed=self.processed, error=self.error,
-                    preview=self.preview_counts, bounds=self.bounds, origin=origin, ready=self.tiles is not None)
+                    preview=self.preview_counts, bounds=self.bounds, origin=origin,
+                    subsampling=self.subsampling, ready=self.tiles is not None)
 
     def panorama(self, index):
         info = self.images[index]
@@ -362,6 +369,18 @@ class Dataset:
                     if len(data):
                         if self.origin is None:
                             self.origin = xyz[0].tolist()
+                        # Keep one representative point per voxel in each input chunk.
+                        # This is a streaming-friendly approximation that avoids a global
+                        # per-point neighbour index for very large scans.
+                        if self.subsampling > 0:
+                            cells = np.floor(xyz / self.subsampling).astype(np.int64)
+                            _, keep = np.unique(cells, axis=0, return_index=True)
+                            keep.sort()
+                            xyz = xyz[keep]
+                            data = data[keep]
+                        if not len(data):
+                            self.processed += n
+                            continue
                         xyz -= self.origin
                         low = np.minimum(low, xyz.min(axis=0))
                         high = np.maximum(high, xyz.max(axis=0))
@@ -524,7 +543,9 @@ class Scene:
                     total=sum(d.total for d in self.datasets), processed=sum(d.processed for d in self.datasets if not d.is_splat),
                     error=" / ".join(errors) or None, preview=preview,
                     bounds=[low.tolist(), high.tolist()] if np.isfinite(low).all() else None,
-                    origin=self.origin, ready=all(d.tiles is not None for d in self.datasets))
+                    origin=self.origin,
+                    subsampling=self.datasets[0].subsampling if self.datasets else 0.0,
+                    ready=all(d.tiles is not None for d in self.datasets))
 
     def tiles(self):
         if any(d.tiles is None for d in self.datasets):
@@ -552,6 +573,7 @@ def shift_points(data, shift):
 class Viewer:
     def __init__(self, paths=()):
         self.datasets = []
+        self.subsampling = 0.005
         self.origin = None
         self.error = None
         self.gpu_points = gpu_point_capacity()
@@ -574,7 +596,7 @@ class Viewer:
         opened, errors = [], []
         for path in paths:
             try:
-                opened.append(Dataset(Path(path)))
+                opened.append(Dataset(Path(path), subsampling=self.subsampling))
             except Exception as exc:
                 errors.append(f"{Path(path).name}: {exc}" if len(paths) > 1 else str(exc))
         with self.lock:
@@ -593,6 +615,18 @@ class Viewer:
             if not keep:
                 return
             self.set_datasets(keep)
+
+    def set_subsampling(self, spacing):
+        spacing = float(spacing)
+        if not math.isfinite(spacing) or (spacing != 0.0 and not 0.0001 <= spacing <= 1.0):
+            raise ValueError("Subsampling must be Off (0) or between 0.1 and 1000 mm")
+        with self.lock:
+            if self.closing or spacing == self.subsampling:
+                return
+            paths = [d.path for d in self.datasets]
+            self.subsampling = spacing
+            if paths:
+                self.set_datasets([Dataset(path, subsampling=spacing) for path in paths])
 
     def remove(self, index):
         with self.lock:
@@ -778,6 +812,13 @@ def gui(paths):
             settings_menu.setTitle("Settings" if self.current_language == "en" else "設定")
             level_action.setText("Panorama level correction" if self.current_language == "en" else "パノラマの水平補正")
 
+        @QtCore.pyqtSlot(float)
+        def setSubsampling(self, spacing):
+            try:
+                viewer.set_subsampling(spacing)
+            except (OSError, ValueError) as exc:
+                self.exportStatus.emit(str(exc), False)
+
         @QtCore.pyqtSlot()
         def clearCache(self):
             if self.export_worker and self.export_worker.is_alive():
@@ -818,6 +859,10 @@ def gui(paths):
             try:
                 payload = json.loads(value)
                 payload["origin"] = dataset.origin
+                voxel_mm = float(payload.get("exportVoxelMm", 0))
+                if not math.isfinite(voxel_mm) or voxel_mm < 0 or voxel_mm > 10000:
+                    raise ValueError("Invalid export voxel size")
+                payload["exportVoxelMm"] = voxel_mm
                 suffix = "_clip" if payload["keep"] else "_trim"
             except (TypeError, ValueError, KeyError):
                 self.exportStatus.emit("Could not read clipping settings." if self.current_language == "en" else "断面の設定を読み取れませんでした", False)

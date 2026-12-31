@@ -39,6 +39,20 @@
     <h2>表示</h2>
     <label>点サイズ <input id="size" type="range" min="1" max="6" step=".25" value="2"></label>
     <label class="point-budget">表示点数 <select id="budget" disabled><option value="">—</option></select></label>
+    <label>サブサンプリング（ボクセルサイズ）
+      <select id="subsampling" disabled>
+        <option value="0.001">1 mm</option>
+        <option value="0.002">2 mm</option>
+        <option value="0.005" selected>5 mm</option>
+        <option value="0.01">10 mm</option>
+        <option value="0.02">20 mm</option>
+        <option value="0.05">50 mm</option>
+        <option value="0.1">100 mm</option>
+        <option value="0">無効</option>
+      </select>
+    </label>
+    <label>カスタム距離 (mm) <input id="subsamplingCustom" type="number" min="0.1" max="1000" step="0.1" value="5" disabled></label>
+    <button id="applySubsamplingCustom" type="button" disabled>カスタム距離を適用</button>
     <label class="check"><input type="checkbox" id="markers" checked> 撮影位置を表示</label>
     <button id="fit">全体表示</button>
     <button id="focusPoint" title="点を選択して Z、S の順に押す" disabled>選択点にフォーカス</button>
@@ -57,6 +71,7 @@
     <div class="effect"><label class="check"><input id="clipContext" type="checkbox" disabled> 断面外を薄く表示</label><input id="clipContextStrength" type="range" min="1" max="35" value="12" aria-label="断面外の点群の濃さ" disabled></div>
     <label>書き出し形式 <select id="exportFormat" disabled><option value="e57">E57</option><option value="ply">PLY</option><option value="las">LAS</option><option value="laz">LAZ</option></select></label>
     <label>書き出し範囲 <select id="exportMode" disabled><option value="keep">断面内を残す</option><option value="remove">断面内を除く</option></select></label>
+    <label><span id="exportVoxelLabel">書き出し時のボクセルサイズ（mm、0 = 無効）</span> <input id="exportVoxelMm" type="number" min="0" max="10000" step="0.1" value="0" disabled></label>
     <div class="clip-tools">
       <button id="exportE57" disabled>書き出す…</button>
       <button id="exportCancel" hidden>中止</button>
@@ -146,5 +161,22 @@
   </section>
 </main>
 <footer id="status" role="status">E57 / LAS / 3DGS をウィンドウにドロップできます</footer>
+
+<script>
+(() => {
+  const updateExportVoxelLabel = () => {
+    const language = document.getElementById("languageSelect")?.value || "ja";
+    const label = document.getElementById("exportVoxelLabel");
+    if (!label) return;
+    label.textContent = language === "en"
+      ? "Export voxel size (mm; 0 = Off)"
+      : "書き出し時のボクセルサイズ（mm、0 = 無効）";
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    updateExportVoxelLabel();
+    document.getElementById("languageSelect")?.addEventListener("change", updateExportVoxelLabel);
+  });
+})();
+</script>
 </body>
 </html>

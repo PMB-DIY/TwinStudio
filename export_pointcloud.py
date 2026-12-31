@@ -5,6 +5,7 @@ import os
 import uuid
 
 import numpy as np
+from voxel_export import VoxelExportFilter
 
 CHUNK_SIZE = 250_000
 PLY_COUNT_WIDTH = 20
@@ -200,6 +201,8 @@ def export_points(source_path, destination, payload, stop, report):
         raise ValueError("Only E57, LAS, and LAZ source files can be clipped-exported")
 
     config = selection(payload)
+    voxel_mm = float(payload.get("exportVoxelMm", 0) or 0)
+    voxel_filter = VoxelExportFilter(voxel_mm / 1000.0) if voxel_mm > 0 else None
     has_rgb = _source_has_rgb(source_path)
     has_intensity = _source_has_intensity(source_path)
     temp = destination.with_name(f".{destination.stem}.{uuid.uuid4().hex}.partial{fmt}")
@@ -225,6 +228,10 @@ def export_points(source_path, destination, payload, stop, report):
                 for xyz, data, _ in chunks:
                     _cancel(stop)
                     mask = _mask(xyz, config)
+                    if voxel_filter is not None and mask.any():
+                        chosen = np.flatnonzero(mask)[voxel_filter.select(xyz[mask])]
+                        mask = np.zeros(len(xyz), dtype=bool)
+                        mask[chosen] = True
                     if not mask.any():
                         continue
                     arr = np.empty(int(mask.sum()), dtype=dtype)
@@ -256,6 +263,10 @@ def export_points(source_path, destination, payload, stop, report):
                 for xyz, data, _ in chunks:
                     _cancel(stop)
                     mask = _mask(xyz, config)
+                    if voxel_filter is not None and mask.any():
+                        chosen = np.flatnonzero(mask)[voxel_filter.select(xyz[mask])]
+                        mask = np.zeros(len(xyz), dtype=bool)
+                        mask[chosen] = True
                     if not mask.any():
                         continue
                     if source_fmt in {".las", ".laz"}:
@@ -282,3 +293,5 @@ def export_points(source_path, destination, payload, stop, report):
         return written
     finally:
         temp.unlink(missing_ok=True)
+        if voxel_filter is not None:
+            voxel_filter.close()
